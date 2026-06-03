@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "aw-geoip": {
+      "version": "1.1.0",
+      "source": "ipfred/aiwen-skills",
+      "sourceType": "github",
+      "skillPath": "skills/aw-geoip/SKILL.md",
+      "description": "AIWEN/IPPlus360 IP geolocation, scene, WHOIS, ASN, host, risk, identity, and industry query via aw-cli",
+      "requires": {
+        "bins": ["aw-cli"]
+      }
+    }
+  }
+}
