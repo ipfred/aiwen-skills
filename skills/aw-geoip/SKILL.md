@@ -19,8 +19,8 @@ metadata:
 当用户请求涉及以下任一情况时，**必须**加载本 skill：
 
 - 查询 IP 地理位置（城市、区县、街道级定位）
-- 查询当前出口 IP 及其位置
-- 查询 IP 场景类型（住宅、数据中心、CDN 等）
+- 查询当前网络IP 及其位置
+- 查询 IP 场景类型（家庭宽带、数据中心、企业专线 等）
 - 查询 IP WHOIS 注册信息、AS 号、宿主信息
 - 查询 IP 风险画像（VPN、代理、Tor、风险评分）
 - 真人/机器人流量判断
@@ -112,9 +112,9 @@ npm install -g aiwen-geoip-cli
 | 用户意图 | 命令 |
 |---|---|
 | 这个 IP 在哪？国家、城市、省份、坐标 | `aw-cli loc <ip>` |
-| 我自己的出口 IP 和位置 | `aw-cli current` |
-| 是住宅、数据中心、CDN 还是 Anycast？ | `aw-cli scene <ip>` |
-| 这个 IP 归谁所有？注册信息、网段、联系人 | `aw-cli whois <ip>` |
+| 我自己的出口 IP 和当前网络位置 | `aw-cli current` |
+| 是家庭宽带、数据中心、CDN 还是 Anycast？ | `aw-cli scene <ip>` |
+| 这个 IP 归谁所有 whois信息？注册信息、网段、联系人 | `aw-cli whois <ip>` |
 | 这个 IP 属于哪个 AS？AS 号映射 | `aw-cli asn <ip>` |
 | ISP / 组织 / AS 名称 | `aw-cli host <ip>` |
 | 这个 IP 是否有风险？VPN、代理、Tor、风险评分 | `aw-cli risk <ip>` |
@@ -168,6 +168,87 @@ aw-cli batch ips.txt --action loc --format ndjson
 aw-cli batch ips.csv --ip-column ip --action risk --output results.csv --format csv
 ```
 
+## Response Fields
+
+### Geolocation (`loc`)
+
+| Field | Description |
+|---|---|
+| `continent` | 大洲 |
+| `country` | 国家 |
+| `province` | 省份 |
+| `city` | 城市 |
+| `district` | 区县(区县级) |
+| `street` | 街道(街道级) |
+| `lng` | 经度 |
+| `lat` | 纬度 |
+| `radius` | 定位半径 |
+| `owner` | 所属机构 |
+| `isp` | 运营商 |
+| `asnumber` | 自治域编码 |
+| `accuracy` | 精度：国家，省，城市，区县，街道 |
+
+### Usage Scene (`scene`)
+
+| Field | Description |
+|---|---|
+| `scene` | IP应用场景，家庭宽带、数据中心、企业专线、Anycast等|
+
+### WHOIS (`whois`) — IPv4 only
+
+| Field | Description |
+|---|---|
+| `netname` | 网络名 |
+| `areacode` | 国家代码 |
+| `status` | 分配状态 |
+| `owner` | 所属机构 |
+| `techinfo` | 技术联系人信息 |
+| `admininfo` | 管理员信息 |
+
+### AS Mapping (`asn`) — IPv4 only
+
+| Field | Description |
+|---|---|
+| `asn` | 自治域编码 |
+| `asname` | AS名称 |
+| `allocated` | 分配时间 |
+| `isp` | 运营商 |
+| `type` | AS使用场景 |
+| `industry` | AS所属行业 |
+
+### Host Info (`host`) — IPv4 only
+
+| Field | Description |
+|---|---|
+| `asnumber` | 自治域编码 |
+| `asname` | AS名称 |
+| `isp` | 运营商 |
+| `owner` | 所属机构 |
+
+### Risk Portrait (`risk`) — IPv4 only
+
+| Field | Description |
+|---|---|
+| `tag` | 风险标签：Proxy / VPN / Sec_Dial / IDC / Tor / Scan / Brute_Force |
+| `updatetime` | 风险捕获时间，格式 `2023-06-19 11:42:45` |
+| `level` | 风险等级：高 / 中 / 低 / 无 |
+| `score` | 风险分数，范围 0-100 |
+
+### Identity (`identity`) — IPv4 only
+
+| Field | Description |
+|---|---|
+| `real_person_rate` | 真人概率 |
+| `mb_rate` | 秒拨概率 |
+| `asnumber` | 自治域编码 |
+| `isp` | 运营商 |
+
+### Industry (`industry`) — IPv4 only
+
+| Field | Description |
+|---|---|
+| `industry` | 所属行业 |
+
 ## 常用标志
 
 | 标志 | 用途 |
@@ -180,16 +261,34 @@ aw-cli batch ips.csv --ip-column ip --action risk --output results.csv --format 
 
 ## 错误处理
 
-| 退出码 | 含义 | 处理方式 |
-|---|---|---|
-| 0 | 成功 | — |
-| 1 | 内部错误 | 重试一次，仍失败检查 aw-cli 版本 |
-| 2 | 验证错误（IP 格式错误、IPv6 传入了 IPv4-only 命令） | 检查 IP 格式，确认命令是否支持 IPv6 |
-| 3 | 配置错误（缺少 API Key） | 执行前置条件中的 API Key 配置流程 |
-| 4 | API 错误（上游返回错误） | 检查 API Key 是否有效，稍后重试 |
-| 5 | 网络错误（超时、连接失败） | 检查网络，或用 `--timeout 30s` 增加超时 |
+失败响应格式：
 
-遇到 exit code 3 时，回到[前置条件 → 第二步](#第二步根据检查结果引导用户)引导用户配置 API Key。
+```json
+{ "ok": false, "error": { "type": "validation", "message": "action risk only supports IPv4" } }
+```
+
+| 退出码 | 类型 | 含义 | 处理方式 |
+|---|---|---|---|
+| 0 | success | 成功 | — |
+| 1 | internal | 内部错误 | 重试一次，仍失败检查 aw-cli 版本 |
+| 2 | validation | IP 格式错误 / IPv6 传入 IPv4-only 命令 / 无效精度或格式 | 检查 IP 格式，确认命令是否支持 IPv6 |
+| 3 | config | 缺少 API Key / 配置文件解析失败 / 无效配置值 | 执行前置条件中的 API Key 配置流程 |
+| 4 | api_error | 上游返回 4xx 或非 JSON 响应 | 检查 API Key 是否有效，稍后重试 |
+| 5 | network | 超时 / DNS 失败 / 连接拒绝 / 上游 5xx | 检查网络，或用 `--timeout 30s` 增加超时 |
+
+常见错误消息：
+
+- `AIWEN_API_KEY is required` — 未配置 API Key（exit 3）
+- `action <name> only supports IPv4` — IPv6 地址传入 IPv4-only 命令（exit 2）
+- `invalid IP address: <ip>` — IP 格式无效（exit 2）
+- `upstream API returned an error` — 上游 4xx（exit 4）
+- Network timeout / DNS failure / connection refused — 网络异常（exit 5）
+
+排查步骤：
+1. **缺少 API Key**：`aw-cli config set api_key YOUR_KEY` 或设置环境变量 `AIWEN_API_KEY`
+2. **IPv6 传入 IPv4-only 命令**：`whois`、`asn`、`host`、`risk`、`identity`、`industry` 仅支持 IPv4
+3. **网络超时**：`--timeout 30s` 或 `aw-cli config set timeout 30s`
+4. **配置文件**：默认路径 `~/.aw-cli/config.json`，可通过 `--config` 覆盖
 
 ## 规则总结
 
@@ -199,5 +298,3 @@ aw-cli batch ips.csv --ip-column ip --action risk --output results.csv --format 
 4. **仅 IPv4 命令**（`whois`、`asn`、`host`、`risk`、`identity`、`industry`）在 IPv6 上会报错——调用前提醒用户。
 5. **批量查询用 `batch`。** 多个 IP 不要循环调用，用 `batch` 命令。
 6. **不确定就问。** 意图不明确时，先问用户需要哪个维度。
-7. 字段定义见 `references/response-fields.md`。
-8. 排错参考见 `references/errors.md`。
