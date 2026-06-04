@@ -24,17 +24,17 @@ IP 地理位置与智能分析 Skill。通过 CLI 工具 `aw-cli` 实现 IP 情�
 - **批量查询** — 从文件批量查询 IP
 
 > 每个 CLI 调用均为计费请求，Skill 会按需查询，不会盲目调用所有接口。
-
+> 支持使用skills的时候 Agent自动安装cli依赖
 ---
 
-## 安装
+## 安装 Skills
 
 ### 方式一：npx 一键安装（推荐）
 
 适合大多数用户，自动安装 Skills 并配置 Agent 工具链：
 
 ```bash
-npx skills add ipfred/aiwen-skills -y -g
+npx skills add ipfred/aiwen-skills -g
 ```
 
 安装完成后，你的 AI Agent（Codex、Cursor、Windsurf、Claude Code 等）会在对话中自动识别 IP 相关问题并调用 `aw-cli`。
@@ -43,8 +43,8 @@ npx skills add ipfred/aiwen-skills -y -g
 
 | 方式 | 命令 | Skills 位置 | 适用场景 |
 |------|------|-------------|---------|
-| 全局安装 | `npx skills add ipfred/aiwen-skills -y -g` | `~/<agent>/skills/` | 所有项目通用 |
-| 项目安装 | `npx skills add ipfred/aiwen-skills -y` | `./<agent>/skills/` | 随项目提交、团队共享 |
+| 全局安装 | `npx skills add ipfred/aiwen-skills -g` | `~/<agent>/skills/` | 所有项目通用 |
+| 项目安装 | `npx skills add ipfred/aiwen-skills ` | `./<agent>/skills/` | 随项目提交、团队共享 |
 
 ### 方式二：手动下载
 
@@ -77,41 +77,21 @@ npx skills update aw-geoip -g
 
 Skills 依赖 `aw-cli` 命令行工具。如果尚未安装，请按以下方式安装：
 
-### 方式一：npx 一键安装和配置（推荐）
+### 方式一：npx 一键安装和配置key（推荐）
 
 ```bash
 npx aiwen-geoip-cli@latest install
 ```
 
-该命令会启动安装向导：安装/升级全局 `aiwen-geoip-cli`、配置 API Key、安装 Skills。如果你已经通过上面的方式安装了 Skills，此步骤可只用来安装 CLI 和配置 API Key。
-
 ### 方式二：npm 全局安装
 
 ```bash
 npm install -g aiwen-geoip-cli
+# 手动配置key
+aw-cli --version
+aw-cli config set api_key YOUR_API_KEY
+aw-cli config show
 ```
-
-### 方式三：从 GitHub Release 手动安装
-
-适合内网或无法通过 npm 下载的场景：
-
-1. 从 [Releases](https://github.com/ipfred/aiwen-cli/releases/latest) 下载对应平台包：
-
-2. 解压并将可执行文件加入 PATH：
-
-   ```bash
-   # Linux / macOS
-   mkdir -p ~/.local/aw-cli
-   tar -xzf aw-cli-<version>-linux-amd64.tar.gz -C ~/.local/aw-cli
-   export PATH="$HOME/.local/aw-cli:$PATH"
-   ```
-
-   ```powershell
-   # Windows PowerShell
-   New-Item -ItemType Directory -Force C:\Tools\aw-cli
-   Expand-Archive .\aw-cli-<version>-windows-amd64.zip -DestinationPath C:\Tools\aw-cli -Force
-   # 将 C:\Tools\aw-cli 加入系统或用户 PATH
-   ```
 
 ### 验证安装
 

@@ -51,15 +51,15 @@ aw-cli --version
 
 ### 第二步：根据检查结果引导用户
 
-**如果 `aw-cli` 未安装：**
+**如果 `aw-cli` 未安装，先尝试安装命令安装，然后提示用户手动配置key**
 
-提示用户选择以下任一方式安装：
+如果安装失败，提示用户选择以下任一方式安装：
 
 ```bash
-# 方式一：npx 一键安装（推荐，自动安装 CLI + 配置 API Key + 安装 Skills）
+# 用户手动交互式安装和配置 API Key
 npx aiwen-geoip-cli@latest install
 
-# 方式二：npm 全局安装
+# 方式二：npm 全局安装 Agent自动执行用这种
 npm install -g aiwen-geoip-cli
 ```
 
