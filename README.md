@@ -1,6 +1,6 @@
 # aiwen-skills
 
-[埃文科技](https://www.ipplus360.com/) AI Agent Skills — 让你的 AI Agent 拥有 IP地址相关信息查询能力。
+[埃文科技](https://www.ipplus360.com/) Agent Skills — 让你的 AI Agent 拥有 IP地址相关信息查询能力。
 
 ## Skills 一览
 
@@ -50,7 +50,7 @@ npx skills add ipfred/aiwen-skills -g
 
 适合无法使用 npx 的环境：
 
-1. 从 [Releases](https://github.com/ipfred/aiwen-skills/releases/latest) 下载最新版本
+1. 从 [aiwen-skills](https://github.com/ipfred/aiwen-skills) 下载
 2. 解压后将 `skills/` 目录复制到你的 Agent skills 目录：
 
    ```bash
@@ -75,7 +75,7 @@ npx skills update aw-geoip -g
 
 ## 安装依赖：aw-cli
 
-Skills 依赖 `aw-cli` 命令行工具。如果尚未安装，请按以下方式安装：
+Skills 依赖 `aw-cli` 命令行工具。在第一次使用skills的时候会自动检测安装。也可以通过下面方式安装配置：
 
 ### 方式一：npx 一键安装和配置key（推荐）
 
